@@ -280,17 +280,28 @@ enum ExitProbe {
 enum SitePresets {
     /// The owner's order: the everyday foreign services first, «Белые списки» last.
     static let all: [(name: String, domains: [String])] = [
-        ("Telegram Web", ["web.telegram.org", "telegram.org", "t.me", "telegram.me", "telesco.pe", "cdn-telegram.org"]),
-        ("Instagram", ["instagram.com", "cdninstagram.com", "facebook.com", "fbcdn.net"]),
-        ("YouTube", ["youtube.com", "youtu.be", "googlevideo.com", "ytimg.com", "ggpht.com", "youtube-nocookie.com", "youtubei.googleapis.com"]),
+        // Telegram: the web app, links, Telegraph articles (telegra.ph, graph.org), desktop updates, CDN.
+        ("Telegram Web", ["web.telegram.org", "telegram.org", "t.me", "telegram.me", "telegram.dog", "telesco.pe", "cdn-telegram.org",
+                          "telegra.ph", "graph.org", "tdesktop.com"]),
+        // Instagram and the Meta parts it loads: CDN, uploads and attachments, the login SDK, ig.me links.
+        ("Instagram", ["instagram.com", "cdninstagram.com", "ig.me", "facebook.com", "fb.com", "fbcdn.net", "fbsbx.com", "facebook.net"]),
+        // YouTube: the site, video servers, pictures and avatars, embedded players on other sites, and the playback check
+        // (jnn-pa) without which videos stall.
+        ("YouTube", ["youtube.com", "youtu.be", "yt.be", "googlevideo.com", "ytimg.com", "ggpht.com", "youtube-nocookie.com",
+                     "youtubei.googleapis.com", "youtube.googleapis.com", "youtubeembeddedplayer.googleapis.com",
+                     "jnn-pa.googleapis.com", "yt3.googleusercontent.com"]),
         ("Higgsfield", ["higgsfield.ai"]),
-        ("Google Диск", ["drive.google.com", "docs.google.com", "drive.usercontent.google.com", "drive-thirdparty.googleusercontent.com"]),
-        ("ChatGPT", ["chatgpt.com", "openai.com", "oaistatic.com", "oaiusercontent.com"]),
+        // Google Drive and Docs: the files themselves come from googleusercontent.com, the app talks to clients6.
+        ("Google Диск", ["drive.google.com", "docs.google.com", "drive.usercontent.google.com", "googleusercontent.com",
+                         "clients6.google.com"]),
+        // ChatGPT and Sora: the site, files and pictures, chat.com, and the voice mode (LiveKit).
+        ("ChatGPT", ["chatgpt.com", "chat.com", "openai.com", "oaistatic.com", "oaiusercontent.com", "sora.com", "livekit.cloud"]),
         ("ElevenLabs", ["elevenlabs.io"]),
         // Claude apps, Claude Code from any folder, the web version.
         ("Claude", ["claude.ai", "claude.com", "anthropic.com", "claudeusercontent.com"]),
-        // Stripe: the dashboard, checkout and payment pages, its scripts and card fields, and Link.
-        ("Stripe", ["stripe.com", "stripe.network", "stripecdn.com", "link.com"]),
+        // Stripe: the dashboard, checkout and payment pages, its scripts and card fields, Link, and the hCaptcha check
+        // Stripe shows at checkout (same exit as the payment, or it sees two countries).
+        ("Stripe", ["stripe.com", "stripe.network", "stripecdn.com", "link.com", "hcaptcha.com"]),
         // Russian sites that refuse foreign and VPN IPs: banks, state services, marketplaces, VK... (see RussianWhitelist).
         // It replaces the former «Госуслуги», «Банки РФ», «Маркетплейсы РФ» and «Яндекс Диск» presets: a Russian
         // service goes into RussianWhitelist, not into a preset of its own.

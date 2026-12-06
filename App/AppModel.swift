@@ -360,6 +360,7 @@ final class AppModel {
         committedSent = sentPlan
         detectLegacy()
         refreshWhitelistGroup()
+        refreshPresetGroups()
         catalog = AppCatalog.scan()
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.wokeAt = Date() }
@@ -406,6 +407,33 @@ final class AppModel {
                 p.sites[i].domains += missing(p.sites[i]).prefix(room)
             }
         })
+    }
+
+    /// Groups added from a preset («YouTube», «Stripe»...) get the addresses a newer Lanes added to that preset. Only
+    /// addresses new since the last check: one the user deleted from the group stays deleted. Never one another group
+    /// already has (owner's rule: an address lives in one group).
+    private func refreshPresetGroups() {
+        let defaults = UserDefaults.standard
+        var additions: [String: [String]] = [:]
+        let taken = Set(plan.sites.flatMap(\.domains).compactMap(DomainName.normalize))
+        for preset in SitePresets.all where preset.name != RussianWhitelist.groupName {
+            let key = "presetDomains." + preset.name
+            let known = Set(defaults.stringArray(forKey: key) ?? [])
+            let fresh = preset.domains.filter { !known.contains($0) && DomainName.normalize($0).map { !taken.contains($0) } ?? false }
+            if !fresh.isEmpty, plan.sites.contains(where: { $0.name == preset.name }) { additions[preset.name] = fresh }
+        }
+        if !additions.isEmpty {
+            let names = additions.keys.sorted().joined(separator: ", ")
+            guard update("Группы \(names) дополнены новыми адресами", plan: { p in
+                for i in p.sites.indices {
+                    guard let fresh = additions[p.sites[i].name] else { continue }
+                    let room = max(0, HelperLimits.domainsPerSite - p.sites[i].domains.count)
+                    p.sites[i].domains += fresh.prefix(room)
+                    additions[p.sites[i].name] = nil
+                }
+            }) else { return }
+        }
+        for preset in SitePresets.all { defaults.set(preset.domains, forKey: "presetDomains." + preset.name) }
     }
 
     // MARK: Earlier versions
