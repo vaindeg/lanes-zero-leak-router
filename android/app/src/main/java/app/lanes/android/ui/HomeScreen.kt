@@ -1,5 +1,12 @@
 package app.lanes.android.ui
 
+import app.lanes.android.engine.LanesVpnService.State as S
+import androidx.compose.runtime.getValue
+
+import androidx.compose.runtime.collectAsState
+
+import androidx.compose.foundation.clickable
+
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.Canvas
@@ -76,33 +83,48 @@ fun HomeScreen() {
 
 @Composable
 private fun PowerBlock(size: Dp) {
+    val st by app.lanes.android.engine.LanesVpnService.state.collectAsState()
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        PowerButton(size)
+        PowerButton(size, st)
         Spacer(Modifier.height(20.dp))
-        Text(stringResource(R.string.status_off).uppercase(), style = MaterialTheme.typography.displaySmall, color = Lanes.text2)
+        val (word, color) = when (st) {
+            S.On -> stringResource(R.string.status_on) to Lanes.accent
+            S.Connecting -> stringResource(R.string.status_connecting) to Lanes.warning
+            S.Failed -> stringResource(R.string.status_failed) to Lanes.danger
+            S.Off -> stringResource(R.string.status_off) to Lanes.text2
+        }
+        Text(word.uppercase(), style = MaterialTheme.typography.displaySmall, color = color)
         Spacer(Modifier.height(6.dp))
-        Text(
-            stringResource(R.string.no_servers), style = MaterialTheme.typography.bodyMedium,
-            color = Lanes.warning, textAlign = TextAlign.Center,
-        )
+        val sub = if (st == S.Failed) app.lanes.android.engine.LanesVpnService.lastError ?: "" else if (st == S.Off) stringResource(R.string.no_servers) else ""
+        if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodyMedium, color = Lanes.warning, textAlign = TextAlign.Center)
     }
 }
 
-/** The ring button from the macOS menu bar. Off until a server exists: the engine arrives in the next step. */
+/** The ring button from the macOS menu bar: asks Android for the VPN once, then starts or stops the tunnel. */
 @Composable
-private fun PowerButton(size: Dp) {
+private fun PowerButton(size: Dp, st: S) {
     val label = stringResource(R.string.power)
+    val ctx = LocalContext.current
+    val startTunnel = { app.lanes.android.engine.LanesVpnService.start(ctx, app.lanes.android.engine.EngineConfig.build(app.lanes.android.engine.PlanStore.load(ctx))) }
+    val permit = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == android.app.Activity.RESULT_OK) startTunnel()
+    }
+    val ring = when (st) { S.On -> Lanes.accent; S.Connecting -> Lanes.warning; S.Failed -> Lanes.danger; S.Off -> Lanes.lineStrong }
     Box(
-        Modifier.size(size).semantics { contentDescription = label; role = Role.Button },
+        Modifier.size(size).semantics { contentDescription = label; role = Role.Button }
+            .clickable {
+                if (st == S.On || st == S.Connecting) app.lanes.android.engine.LanesVpnService.stop(ctx)
+                else android.net.VpnService.prepare(ctx)?.let { permit.launch(it) } ?: startTunnel()
+            },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val r = this.size.minDimension / 2
             drawCircle(Lanes.panel, r)
-            drawCircle(Lanes.lineStrong, r - 1.dp.toPx(), style = Stroke(10.dp.toPx()))
+            drawCircle(ring, r - 5.dp.toPx(), style = Stroke(10.dp.toPx()))
             drawCircle(Lanes.line, r * 0.78f, center = Offset(r, r), style = Stroke(1.dp.toPx()))
         }
-        Icon(Icons.Outlined.PowerSettingsNew, null, tint = Lanes.text2, modifier = Modifier.size(size * 0.24f))
+        Icon(Icons.Outlined.PowerSettingsNew, null, tint = if (st == S.Off) Lanes.text2 else ring, modifier = Modifier.size(size * 0.24f))
     }
 }
 

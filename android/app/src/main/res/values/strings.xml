@@ -21,4 +21,5 @@
     <string name="now">Now</string>
     <string name="last_hour">Last hour</string>
     <string name="power">Connect or disconnect</string>
+    <string name="status_failed">Failure</string>
 </resources>

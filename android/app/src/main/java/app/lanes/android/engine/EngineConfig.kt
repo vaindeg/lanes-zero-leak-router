@@ -32,9 +32,10 @@ object EngineConfig {
     const val DIRECT = "direct"
     const val BLOCK = "block"
 
+    /** With no exits yet, "auto" and unknown exits fall back to direct, so the tunnel still starts. */
     fun tag(t: Target, plan: Plan): String = when (t) {
-        is Target.Via -> if (plan.exits.any { it.id == t.exitId }) "exit:${t.exitId}" else AUTO
-        Target.Auto -> AUTO
+        is Target.Via -> if (plan.exits.any { it.id == t.exitId }) "exit:${t.exitId}" else tag(Target.Auto, plan)
+        Target.Auto -> if (plan.exits.isEmpty()) DIRECT else AUTO
         Target.Direct -> DIRECT
         Target.Block -> BLOCK
     }
@@ -43,9 +44,8 @@ object EngineConfig {
         val outbounds = JSONArray()
         for (e in plan.exits) outbounds.put(JSONObject(e.outbound.toString()).put("tag", "exit:${e.id}"))
         val exitTags = plan.exits.map { "exit:${it.id}" }
-        outbounds.put(
-            if (exitTags.isEmpty()) JSONObject().put("type", "direct").put("tag", AUTO)
-            else JSONObject().put("type", "urltest").put("tag", AUTO).put("outbounds", JSONArray(exitTags))
+        if (exitTags.isNotEmpty()) outbounds.put(
+            JSONObject().put("type", "urltest").put("tag", AUTO).put("outbounds", JSONArray(exitTags))
                 .put("url", "https://www.gstatic.com/generate_204").put("interval", "3m").put("tolerance", 50)
         )
         outbounds.put(JSONObject().put("type", "direct").put("tag", DIRECT))
@@ -69,9 +69,12 @@ object EngineConfig {
             .put("mtu", 9000).put("auto_route", true).put("strict_route", plan.killSwitch).put("stack", "mixed")
             .put("exclude_package", JSONArray(listOf(selfPackage)))
 
+        // DNS goes the main way; sing-box refuses a detour to a plain direct (or block) outbound, so those use none.
+        val remote = JSONObject().put("type", "https").put("tag", "remote").put("server", "1.1.1.1")
+        tag(plan.main, plan).let { if (it != DIRECT && it != BLOCK) remote.put("detour", it) }
         val dns = JSONObject()
             .put("servers", JSONArray()
-                .put(JSONObject().put("type", "https").put("tag", "remote").put("server", "1.1.1.1").put("detour", tag(plan.main, plan)))
+                .put(remote)
                 .put(JSONObject().put("type", "local").put("tag", "local")))
             .put("final", "remote").put("strategy", "prefer_ipv4")
 

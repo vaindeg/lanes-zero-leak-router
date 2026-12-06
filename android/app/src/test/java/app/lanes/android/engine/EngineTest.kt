@@ -90,9 +90,17 @@ class EngineConfigTest {
         assertEquals("auto", c.getJSONObject("route").getString("final"))
     }
 
-    @Test fun noExitsMeansDirectAuto() {
+    @Test fun noExitsGoesDirectWithoutDnsDetour() {
         val c = JSONObject(EngineConfig.build(Plan()))
-        val auto = c.getJSONArray("outbounds").getJSONObject(0)
-        assertEquals("direct", auto.getString("type")); assertNotNull(c.getJSONObject("dns"))
+        assertEquals("direct", c.getJSONObject("route").getString("final"))
+        val tags = (0 until c.getJSONArray("outbounds").length()).map { c.getJSONArray("outbounds").getJSONObject(it).getString("tag") }
+        assertTrue("auto" !in tags)
+        val remote = c.getJSONObject("dns").getJSONArray("servers").getJSONObject(0)
+        assertTrue(!remote.has("detour"))
+    }
+
+    @Test fun dnsFollowsMainExit() {
+        val c = JSONObject(EngineConfig.build(Plan(listOf(a), main = Target.Via(a.id))))
+        assertEquals("exit:${a.id}", c.getJSONObject("dns").getJSONArray("servers").getJSONObject(0).getString("detour"))
     }
 }
