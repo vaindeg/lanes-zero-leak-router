@@ -247,3 +247,7 @@ Bugs and ideas go to [Issues](https://github.com/vaindeg/lanes-zero-leak-router/
 ## License
 
 Lanes is released under the [MIT License](LICENSE). The sing-box engine is GPL-3.0-or-later: its license and patch are in [`Licenses/`](Licenses) and inside the app, and the full source is attached to every release. The Montserrat and Oswald fonts are under the SIL Open Font License 1.1.
+
+### Name and logo
+
+The MIT License covers the code. The name **Lanes** and the logo are not part of it: a fork or your own build must ship under another name and with another icon, and must not pass itself off as Lanes. What is allowed and what is not: [TRADEMARKS.md](TRADEMARKS.md).
