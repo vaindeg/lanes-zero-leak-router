@@ -10,3 +10,4 @@ xcuserdata/
 .swiftpm/
 *.tar.gz
 *.dmg
+android/app/libs/*.aar
