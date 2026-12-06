@@ -3,6 +3,11 @@
 Lanes updates itself; this is what changed in each version. Files are on the [Releases](https://github.com/vaindeg/lanes-zero-leak-router/releases) page.
 Lanes обновляется сам; здесь — что менялось в каждой версии. Файлы — на странице [Releases](https://github.com/vaindeg/lanes-zero-leak-router/releases).
 
+## [0.8.4] — 2026-12-06
+
+- Fuller site presets with widget, CDN and embed domains: YouTube (embedded players, the playback check, channel avatars), Telegram (Telegraph, desktop updates), Instagram (attachments, the Meta login SDK), Google Drive (file downloads, the Drive app API), ChatGPT (chat.com, Sora, voice mode), Stripe (the hCaptcha check at checkout).
+- Groups added from a preset get the addresses a newer Lanes adds to it, once, on launch. Addresses another group already has are left alone; one you delete later stays deleted.
+
 ## [0.8.3] — 2026-12-06
 
 - Route any program, not only apps in /Applications: «Add program» takes any app, program file or folder, and programs that go online (command-line tools, scripts, apps elsewhere) show up in Apps on their own, with their path and traffic.
@@ -61,6 +66,7 @@ Lanes обновляется сам; здесь — что менялось в �
 
 - First public version: per-app and per-site routing for macOS through sing-box, with a pf kill switch.
 
+[0.8.4]: https://github.com/vaindeg/lanes-zero-leak-router/releases/tag/v0.8.4
 [0.8.3]: https://github.com/vaindeg/lanes-zero-leak-router/releases/tag/v0.8.3
 [0.8.2]: https://github.com/vaindeg/lanes-zero-leak-router/releases/tag/v0.8.2
 [0.8.1]: https://github.com/vaindeg/lanes-zero-leak-router/releases/tag/v0.8.1
