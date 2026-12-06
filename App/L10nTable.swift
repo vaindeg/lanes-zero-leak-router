@@ -118,6 +118,10 @@ enum L10nTable {
         ("1Ч", "1H"),
         // MARK: Apps
         ("Добавить программу", "Add program"),
+        ("Выключить kill switch?", "Turn off the kill switch?"),
+        ("Без него, если VPN оборвётся, программы выйдут в интернет с вашего настоящего IP — он может утечь.", "Without it, if the VPN drops, apps go online from your real IP, and it can leak."),
+        ("Оставить включённым", "Keep it on"),
+        ("Всё равно выключить", "Turn off anyway"),
         ("Любая программа, файл или папка: например консольная утилита, скрипт или приложение не из /Applications", "Any program, file or folder: a command-line tool, a script, or an app outside /Applications"),
         ("Выберите приложение, программу или папку", "Choose an app, a program or a folder"),
         ("Обновить список", "Refresh list"),

@@ -359,7 +359,7 @@ struct KillSwitchCard: View {
                 .frame(width: 18 * k)
             Text(L("KILL SWITCH")).font(Theme.ui(11 * k, .bold)).tracking(1.1)
             Spacer()
-            Toggle("Kill switch", isOn: Binding(get: { on }, set: { model.setKillSwitch($0, from: .window) }))
+            Toggle("Kill switch", isOn: Binding(get: { on }, set: { v in if v || KillSwitchWarning.confirmOff() { model.setKillSwitch(v, from: .window) } }))
                 .labelsHidden()
                 .toggleStyle(.switch).tint(Theme.accent).controlSize(.small)
                 .disabled(!model.helperInstalled)
@@ -416,5 +416,22 @@ struct ComponentStrip: View {
                 .accessibilityHint(help)
             }
         }
+    }
+}
+
+
+/// Turning the kill switch off always asks first, on every device (owner's rule): without it a dropped VPN sends apps
+/// out from the real IP.
+enum KillSwitchWarning {
+    @MainActor static func confirmOff() -> Bool {
+        let alert = NSAlert()
+        alert.alertStyle = .critical
+        alert.messageText = L("Выключить kill switch?")
+        alert.informativeText = L("Без него, если VPN оборвётся, программы выйдут в интернет с вашего настоящего IP — он может утечь.")
+        alert.addButton(withTitle: L("Оставить включённым"))
+        alert.addButton(withTitle: L("Всё равно выключить"))
+        alert.buttons.last?.hasDestructiveAction = true
+        NSApp.activate(ignoringOtherApps: true)
+        return alert.runModal() == .alertSecondButtonReturn
     }
 }

@@ -23,15 +23,17 @@ Status: planned, not started. The macOS app stays the reference for behaviour an
 - Kotlin + Jetpack Compose, minSdk 26, target the current SDK.
 - Tunnel: `VpnService` + sing-box `libbox` (gomobile .aar) in the app process. Per-app routing comes from the system
   (`addAllowedApplication` / `addDisallowedApplication`); per-site routing from the sing-box rules.
-- Kill switch: the system's «Always-on VPN» + «Block connections without VPN». Lanes opens that settings screen and
-  shows whether it is on. Works from boot, unlike macOS before the FileVault unlock.
-- Updates: the same GitHub feed and Ed25519 check as macOS, then the system installer
-  (`REQUEST_INSTALL_PACKAGES`). The APK signing key is made once and kept like the macOS release key; losing it means
+- Kill switch: the system's «Always-on VPN» + «Block connections without VPN», shown in Lanes as one toggle (the toggle
+  opens that settings screen when Android has to change it). Turning it off always asks first, as on every device. Works from boot, unlike macOS before the FileVault unlock.
+- Updates: automatic by default. The same GitHub feed and Ed25519 check as macOS, then `PackageInstaller`
+  (`REQUEST_INSTALL_PACKAGES`); Android asks once, the first time, after that Lanes installs its own updates without a
+  prompt (`USER_ACTION_NOT_REQUIRED`, Android 12+). The APK signing key is made once and kept like the macOS release key; losing it means
   users can never update.
 - Licence: libbox is linked into the app, so the Android app is GPL-3.0-or-later, like the rest of Lanes.
 - Design, redone for Android rather than copied:
-  - window size classes: compact (phones, bottom navigation), medium (foldables, small tablets: navigation rail),
-    expanded (tablets, two panes);
+  - tabs always at the bottom, as on macOS (owner's rule), on phones, foldables and tablets; wider screens get more
+    columns, not a side rail;
+  - first launch as on macOS: language, CHOOSE A MODE with a live preview of each mode's interface;
   - one-hand reach: the power button and the main actions in the lower half;
   - Material 3 structure with the Lanes look (dark theme, mint accent, Oswald/Montserrat), edge-to-edge,
     predictive back, system font scaling up to 200 %, TalkBack labels;
@@ -41,10 +43,13 @@ Status: planned, not started. The macOS app stays the reference for behaviour an
 
 ## Windows (second)
 
-- .NET 8 + WinUI 3 for the interface; a Windows service (LocalSystem) runs sing-box, the counterpart of the macOS helper.
+- The interface is the macOS one, one to one (tabs at the bottom, the same dashboard, onboarding and dialogs); only
+  what Windows itself owns (title bar, tray, UAC) looks like Windows. .NET 8 + WinUI 3; a Windows service (LocalSystem) runs sing-box, the counterpart of the macOS helper.
 - Tunnel: sing-box TUN with wintun; per-app rules by process path, per-site rules as on macOS.
 - Kill switch: Windows Firewall rules (block outbound by default, allow the engine and the LAN), which persist across
-  reboots and apply before sign-in.
+  reboots and apply before sign-in. Turning it off always asks first.
+- Updates: automatic by default; the service downloads the release, checks the Ed25519 signature and installs it, no
+  prompt.
 - Built on GitHub Actions (windows runner), so no Windows machine is needed to build; one is needed to test.
 - Unsigned at first: SmartScreen shows «Windows protected your PC» → «More info» → «Run anyway». A code-signing
   certificate is optional.

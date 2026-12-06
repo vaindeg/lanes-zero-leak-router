@@ -453,7 +453,7 @@ struct KillSwitchToggle: View {
                 .font(.system(size: 12)).foregroundStyle(on ? Theme.accent : Theme.text2)
             Text(L("Kill switch").uppercased()).font(Theme.ui(10, .bold)).tracking(0.8).lineLimit(1).fixedSize()
             Spacer()
-            Toggle(L("Kill switch"), isOn: Binding(get: { on }, set: { model.setKillSwitch($0, from: .menuBar) }))
+            Toggle(L("Kill switch"), isOn: Binding(get: { on }, set: { v in if v || KillSwitchWarning.confirmOff() { model.setKillSwitch(v, from: .menuBar) } }))
                 .labelsHidden()
                 .toggleStyle(.switch).tint(Theme.accent).controlSize(.mini)
                 .disabled(!model.helperInstalled)
