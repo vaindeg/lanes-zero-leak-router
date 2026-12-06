@@ -3,6 +3,10 @@
 Lanes updates itself; this is what changed in each version. Files are on the [Releases](https://github.com/vaindeg/lanes-zero-leak-router/releases) page.
 Lanes обновляется сам; здесь — что менялось в каждой версии. Файлы — на странице [Releases](https://github.com/vaindeg/lanes-zero-leak-router/releases).
 
+## [Unreleased]
+
+- Lanes is now released under the GNU GPL 3.0 or later (was MIT): forks and copies must stay open source under the same license. Versions up to and including 0.8.4 stay under MIT. The name and logo are covered separately, in [TRADEMARKS.md](TRADEMARKS.md).
+
 ## [0.8.4] — 2026-12-06
 
 - Fuller site presets with widget, CDN and embed domains: YouTube (embedded players, the playback check, channel avatars), Telegram (Telegraph, desktop updates), Instagram (attachments, the Meta login SDK), Google Drive (file downloads, the Drive app API), ChatGPT (chat.com, Sora, voice mode), Stripe (the hCaptcha check at checkout).

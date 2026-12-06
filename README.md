@@ -14,7 +14,7 @@
   <a href="https://github.com/vaindeg/lanes-zero-leak-router/releases/latest"><img src="https://img.shields.io/github/v/release/vaindeg/lanes-zero-leak-router?style=flat-square&color=3EEFC0&label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F" alt="Последняя версия"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-111?style=flat-square&logo=apple" alt="macOS 14+">
   <img src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-111?style=flat-square" alt="Apple Silicon + Intel">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3EEFC0?style=flat-square" alt="MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-3EEFC0?style=flat-square" alt="GPL-3.0"></a>
   <a href="https://github.com/vaindeg/lanes-zero-leak-router/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/vaindeg/lanes-zero-leak-router/tests.yml?branch=main&style=flat-square&label=tests" alt="Тесты"></a>
   <img src="https://img.shields.io/badge/open%20source-100%25-3EEFC0?style=flat-square" alt="Open source">
 </p>
@@ -246,8 +246,8 @@ docs/       документация и картинки
 
 ## Лицензия
 
-Lanes распространяется по лицензии [MIT](LICENSE). Движок sing-box — GPL-3.0-or-later: его лицензия и патч лежат в [`Licenses/`](Licenses) и внутри приложения, полный исходник прикреплён к каждому релизу. Шрифты Montserrat и Oswald — SIL Open Font License 1.1.
+Lanes распространяется по лицензии [GNU GPL 3.0 или более поздней](LICENSE): код можно брать, менять и распространять, но своя версия должна выходить с открытым кодом под той же лицензией. Версии до 0.8.4 включительно выходили под MIT и под ней остаются. Движок sing-box — тоже GPL-3.0-or-later: его лицензия и патч лежат в [`Licenses/`](Licenses) и внутри приложения, полный исходник прикреплён к каждому релизу. Шрифты Montserrat и Oswald — SIL Open Font License 1.1.
 
 ### Название и логотип
 
-Лицензия MIT относится к коду. Название **Lanes** и логотип в неё не входят: форк или своя сборка должны выходить под другим названием и с другой иконкой, а выдавать свой продукт за Lanes нельзя. Подробно, что можно и чего нельзя, — в [TRADEMARKS.md](TRADEMARKS.md).
+Лицензия относится к коду. Название **Lanes** и логотип в неё не входят: форк или своя сборка должны выходить под другим названием и с другой иконкой, а выдавать свой продукт за Lanes нельзя. Подробно, что можно и чего нельзя, — в [TRADEMARKS.md](TRADEMARKS.md).

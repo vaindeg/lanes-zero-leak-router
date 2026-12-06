@@ -14,7 +14,7 @@
   <a href="https://github.com/vaindeg/lanes-zero-leak-router/releases/latest"><img src="https://img.shields.io/github/v/release/vaindeg/lanes-zero-leak-router?style=flat-square&color=3EEFC0&label=release" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-111?style=flat-square&logo=apple" alt="macOS 14+">
   <img src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-111?style=flat-square" alt="Apple Silicon + Intel">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3EEFC0?style=flat-square" alt="MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-3EEFC0?style=flat-square" alt="GPL-3.0"></a>
   <a href="https://github.com/vaindeg/lanes-zero-leak-router/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/vaindeg/lanes-zero-leak-router/tests.yml?branch=main&style=flat-square&label=tests" alt="Tests"></a>
   <img src="https://img.shields.io/badge/open%20source-100%25-3EEFC0?style=flat-square" alt="Open source">
 </p>
@@ -246,8 +246,8 @@ Bugs and ideas go to [Issues](https://github.com/vaindeg/lanes-zero-leak-router/
 
 ## License
 
-Lanes is released under the [MIT License](LICENSE). The sing-box engine is GPL-3.0-or-later: its license and patch are in [`Licenses/`](Licenses) and inside the app, and the full source is attached to every release. The Montserrat and Oswald fonts are under the SIL Open Font License 1.1.
+Lanes is released under the [GNU GPL 3.0 or later](LICENSE): you may take, change and pass on the code, but your version must ship with its source under the same license. Versions up to and including 0.8.4 were released under MIT and stay under it. The sing-box engine is GPL-3.0-or-later too: its license and patch are in [`Licenses/`](Licenses) and inside the app, and the full source is attached to every release. The Montserrat and Oswald fonts are under the SIL Open Font License 1.1.
 
 ### Name and logo
 
-The MIT License covers the code. The name **Lanes** and the logo are not part of it: a fork or your own build must ship under another name and with another icon, and must not pass itself off as Lanes. What is allowed and what is not: [TRADEMARKS.md](TRADEMARKS.md).
+The license covers the code. The name **Lanes** and the logo are not part of it: a fork or your own build must ship under another name and with another icon, and must not pass itself off as Lanes. What is allowed and what is not: [TRADEMARKS.md](TRADEMARKS.md).

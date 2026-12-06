@@ -45,5 +45,5 @@ swiftc -target "$(uname -m)-apple-macos14.0" App/L10n*.swift Tests/L10n/main.swi
 5. Interface style: dividers go only between rows, never under the last one.
    Стиль интерфейса: разделители только между строками, под последней строкой их нет.
 
-By sending a pull request you agree that your contribution is released under the [MIT License](LICENSE).
-Отправляя pull request, вы соглашаетесь, что ваш вклад распространяется по [лицензии MIT](LICENSE).
+By sending a pull request you agree that your contribution is released under the [GNU GPL 3.0 or later](LICENSE).
+Отправляя pull request, вы соглашаетесь, что ваш вклад распространяется по [лицензии GNU GPL 3.0 или более поздней](LICENSE).

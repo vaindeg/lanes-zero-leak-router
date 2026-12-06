@@ -28,8 +28,7 @@ Status: planned, not started. The macOS app stays the reference for behaviour an
 - Updates: the same GitHub feed and Ed25519 check as macOS, then the system installer
   (`REQUEST_INSTALL_PACKAGES`). The APK signing key is made once and kept like the macOS release key; losing it means
   users can never update.
-- Licence: libbox is linked into the app, so the Android app is GPL-3.0-or-later (macOS and Windows stay MIT, the engine
-  runs there as a separate process).
+- Licence: libbox is linked into the app, so the Android app is GPL-3.0-or-later, like the rest of Lanes.
 - Design, redone for Android rather than copied:
   - window size classes: compact (phones, bottom navigation), medium (foldables, small tablets: navigation rail),
     expanded (tablets, two panes);
