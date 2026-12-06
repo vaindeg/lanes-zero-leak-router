@@ -5,6 +5,10 @@ Lanes обновляется сам; здесь — что менялось в �
 
 ## [Unreleased]
 
+## [0.9.1] — 2026-12-06
+
+- An app newer than its system service (updated from the dmg, or the password prompt of an update cancelled) now asks to update the service at launch and when the VPN is turned on. Before, the power button did nothing and the fix was a button in Settings.
+
 ## [0.9.0] — 2026-12-06
 
 - Turning the kill switch off asks first, in the window and in the menu bar: without it a dropped VPN sends apps out from your real IP.

@@ -947,6 +947,9 @@ final class AppModel {
         }
         guard desired.engine != on else { trace("движок: уже \(on ? "вкл" : "выкл"), нажатие без изменений (\(source.rawValue))"); return }
         trace("движок: \(on ? "включить" : "выключить") (\(source.rawValue))")
+        // An outdated service does not understand this app's plan: update it first (the password prompt), the
+        // wish is kept and goes out once the new service answers.
+        if on && helperOutdated && !preview { installHelperWithPrompt() }
         engineToggledAt = Date()
         guard on else { update("Движок выключается", state: { $0.engine = false }); return }
         // Nothing to send traffic to: switching on would only cut the Mac off the internet.
@@ -1628,6 +1631,7 @@ final class AppModel {
         }
         adoptHelperState()
         updateHeartbeat()
+        offerHelperUpdate()
         // The helper missed our change (asleep, reinstalled, file lost): send again.
         if helperInstalled, (helperStatus?.revision ?? -1) < desired.revision,
            sentAt.map({ Date().timeIntervalSince($0) > 10 }) ?? true {
@@ -1741,6 +1745,16 @@ final class AppModel {
     var emergencyCommand: String { "sudo " + Self.shellQuoted(recoveryScript("emergency-off.sh", rootCopy: HelperPaths.emergencyOff)) }
     var uninstallCommand: String { "sudo " + Self.shellQuoted(recoveryScript("uninstall.sh", rootCopy: HelperPaths.uninstall)) }
     /// Single quotes: the shell expands nothing inside them (`$`, backticks, `"` in a folder name stay literal).
+    /// Asked once per launch: an app newer than its service (updated from a dmg, or the password prompt of the
+    /// in-app update was cancelled) cannot start the VPN, and the button in Settings is easy to miss.
+    private var helperUpdateOffered = false
+    private func offerHelperUpdate() {
+        guard helperOutdated, !helperUpdateOffered, !preview, !installingHelper else { return }
+        helperUpdateOffered = true
+        log(.blocked, "Служба устарела (протокол v\(helperStatus?.version ?? 1), нужен v\(HelperStatus.currentVersion)): предлагаем обновить")
+        installHelperWithPrompt()
+    }
+
     /// Installs or updates the service through the macOS password prompt, without the Terminal.
     private(set) var installingHelper = false
     func installHelperWithPrompt() {
