@@ -22,6 +22,8 @@
 <p align="center">
   <a href="https://github.com/vaindeg/lanes-zero-leak-router/releases/latest/download/Lanes.dmg"><img src="https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D0%B4%D0%BB%D1%8F%20macOS-3EEFC0?style=for-the-badge&logo=apple&logoColor=black" height="40" alt="Скачать для macOS"></a>
   &nbsp;
+  <a href="https://github.com/vaindeg/lanes-zero-leak-router/releases/latest/download/Lanes.apk"><img src="https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D0%B4%D0%BB%D1%8F%20Android-3EEFC0?style=for-the-badge&logo=android&logoColor=black" height="40" alt="Скачать для Android"></a>
+  &nbsp;
   <a href="https://github.com/vaindeg/lanes-zero-leak-router/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/%D0%98%D1%81%D1%85%D0%BE%D0%B4%D0%BD%D1%8B%D0%B9%20%D0%BA%D0%BE%D0%B4-1B2A2D?style=for-the-badge&logo=github&logoColor=white" height="40" alt="Исходный код"></a>
 </p>
 
@@ -157,6 +159,14 @@ sudo /Applications/Lanes.app/Contents/Resources/Daemon/install.sh
 > Перед включением выключите TUN/VPN-режим в других VPN-клиентах (Happ и т. п.): два системных туннеля мешают друг другу. Tailscale выключать не нужно.
 
 Дальше Lanes обновляется сам: когда выходит новая версия, в углу окна появляется кнопка **«Обновить»**.
+
+### Android
+
+**Скачайте [Lanes.apk](https://github.com/vaindeg/lanes-zero-leak-router/releases/latest/download/Lanes.apk)** (кнопка «Скачать для Android») и откройте его на телефоне. Android один раз спросит, можно ли ставить приложения из браузера или «Файлов». При первом включении Android попросит разрешить VPN.
+
+Нужен Android 8 или новее на 64-битном процессоре (arm64): это все телефоны последних лет. Обновления Lanes скачивает сам и ставит, только если сходится та же подпись Ed25519, что у версии для Mac (`Lanes-<версия>.apk.sig`).
+
+Kill switch в Lanes не выпускает трафик мимо туннеля, пока Lanes включён. Чтобы защита держалась и при выключенном Lanes, включите в системных настройках VPN для Lanes «Постоянная VPN» и «Блокировать соединения без VPN».
 
 ## Как это работает
 

@@ -22,6 +22,8 @@
 <p align="center">
   <a href="https://github.com/vaindeg/lanes-zero-leak-router/releases/latest/download/Lanes.dmg"><img src="https://img.shields.io/badge/Download%20for%20macOS-3EEFC0?style=for-the-badge&logo=apple&logoColor=black" height="40" alt="Download for macOS"></a>
   &nbsp;
+  <a href="https://github.com/vaindeg/lanes-zero-leak-router/releases/latest/download/Lanes.apk"><img src="https://img.shields.io/badge/Download%20for%20Android-3EEFC0?style=for-the-badge&logo=android&logoColor=black" height="40" alt="Download for Android"></a>
+  &nbsp;
   <a href="https://github.com/vaindeg/lanes-zero-leak-router/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/Source%20code-1B2A2D?style=for-the-badge&logo=github&logoColor=white" height="40" alt="Source code"></a>
 </p>
 
@@ -157,6 +159,14 @@ sudo /Applications/Lanes.app/Contents/Resources/Daemon/install.sh
 > Turn off TUN/VPN mode in other VPN clients first: two system-wide tunnels get in each other's way. Tailscale can stay on.
 
 From then on Lanes updates itself: when a new version is out, an **Update** button appears in the corner of the window.
+
+### Android
+
+**Download [Lanes.apk](https://github.com/vaindeg/lanes-zero-leak-router/releases/latest/download/Lanes.apk)** (the "Download for Android" button) and open it on the phone. Android asks once whether your browser or Files may install apps. The first time you turn Lanes on, Android asks to allow the VPN.
+
+Needs Android 8 or newer on a 64-bit (arm64) phone: every phone of recent years. Lanes downloads its own updates and installs them only if they carry the same Ed25519 signature as the Mac version (`Lanes-<version>.apk.sig`).
+
+The kill switch keeps traffic inside the tunnel while Lanes is on. For protection while Lanes is off too, turn on "Always-on VPN" and "Block connections without VPN" for Lanes in the system VPN settings.
 
 ## How it works
 

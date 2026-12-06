@@ -3,7 +3,7 @@
 #   Tools/release.sh <version> [notes.md]
 # The notes may hold [ru], [en] and [zh] sections; Lanes shows the one for its interface language.
 # A line «[critical]» marks a must-have update: Lanes shows it in warning colours and «Later» does not hide it.
-# Needs: the engine source tarball (see below), a clean git tree, the signing key in this Mac's keychain (Tools/release-key.swift keygen), gh logged in.
+# Needs: the Android engine (Tools/build-libbox.sh) and APK key (keychain), the engine source tarball (see below), a clean git tree, the signing key in this Mac's keychain (Tools/release-key.swift keygen), gh logged in.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 VER="${1:-}"; NOTES="${2:-}"
@@ -51,6 +51,9 @@ echo "zip: $(du -h "$ZIP" | cut -f1), signed"
 # releases/latest/download/Lanes.dmg, so it always gives the newest version.
 DMG="$OUT/Lanes.dmg"
 Tools/make-dmg.sh "$STAGE/Lanes.app" "$DMG"
+# Android: the same version, signed, with its update signature (Lanes-<ver>.apk + .sig) and Lanes.apk for the README.
+Tools/build-apk.sh "$VER" "$OUT"
+APKS=("$OUT/Lanes-$VER.apk" "$OUT/Lanes-$VER.apk.sig" "$OUT/Lanes.apk")
 
 git commit -qam "Lanes $VER${RELEASE_TRAILER:+
 
@@ -58,8 +61,8 @@ $RELEASE_TRAILER}"
 git tag "v$VER"
 git push -q origin main "v$VER"
 if [[ -n "$NOTES" ]]; then
-  gh release create "v$VER" "$ZIP" "$ZIP.sig" "$DMG" "$SRC" --title "Lanes $VER" --notes-file "$NOTES"
+  gh release create "v$VER" "$ZIP" "$ZIP.sig" "$DMG" "${APKS[@]}" "$SRC" --title "Lanes $VER" --notes-file "$NOTES"
 else
-  gh release create "v$VER" "$ZIP" "$ZIP.sig" "$DMG" "$SRC" --title "Lanes $VER" --notes ""
+  gh release create "v$VER" "$ZIP" "$ZIP.sig" "$DMG" "${APKS[@]}" "$SRC" --title "Lanes $VER" --notes ""
 fi
 echo "Готово: Lanes $VER опубликована."

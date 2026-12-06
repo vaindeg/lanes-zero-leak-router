@@ -7,6 +7,7 @@ Lanes обновляется сам; здесь — что менялось в �
 
 - Turning the kill switch off asks first, in the window and in the menu bar: without it a dropped VPN sends apps out from your real IP.
 - Lanes is now released under the GNU GPL 3.0 or later (was MIT): forks and copies must stay open source under the same license. Versions up to and including 0.8.4 stay under MIT. The name and logo are covered separately, in [TRADEMARKS.md](TRADEMARKS.md).
+- Lanes for Android (first version): the same engine and routing as on the Mac (subscriptions and server links, routes per app and per site with the same site groups, kill switch that asks before going off), automatic updates checked with the same release signature. `Lanes.apk` on every release, Android 8+ on arm64.
 
 ## [0.8.4] — 2026-12-06
 

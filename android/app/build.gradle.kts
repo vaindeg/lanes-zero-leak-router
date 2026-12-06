@@ -11,12 +11,35 @@ android {
         applicationId = "app.lanes.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1"
+        // Same version as the macOS release: ./gradlew -PlanesVersion=0.9.0 (Tools/build-apk.sh passes it).
+        val ver = (project.findProperty("lanesVersion") as String?) ?: "0.0.0"
+        versionName = ver
+        versionCode = ver.split(".").map { it.substringBefore("-").toIntOrNull() ?: 0 }.let { p ->
+            p.getOrElse(0) { 0 } * 1_000_000 + p.getOrElse(1) { 0 } * 1_000 + p.getOrElse(2) { 0 }
+        }.coerceAtLeast(1)
+    }
+    signingConfigs {
+        // The release key lives in this Mac's login keychain (service app.lanes.android-release); Tools/build-apk.sh
+        // puts it in a temporary file and passes the path and password here. Never committed, never printed.
+        create("release") {
+            System.getenv("LANES_KS_FILE")?.let { storeFile = file(it) }
+            storePassword = System.getenv("LANES_KS_PASS")
+            keyAlias = "lanes"
+            keyPassword = System.getenv("LANES_KS_PASS")
+        }
     }
     buildTypes {
-        release { isMinifyEnabled = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt")) }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (System.getenv("LANES_KS_FILE") != null) signingConfig = signingConfigs.getByName("release")
+            // Phones are arm64; one ABI keeps the download (and every automatic update) half the size.
+            ndk { abiFilters += "arm64-v8a" }
+        }
     }
+    // The engine library is compressed in the APK: about 20 MB to download instead of 62.
+    packaging { jniLibs { useLegacyPackaging = true } }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
