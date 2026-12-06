@@ -24,6 +24,8 @@ android {
     buildFeatures { compose = true }
 }
 
+tasks.withType<Test>().configureEach { System.getenv("LANES_RELEASE_ZIP")?.let { environment("LANES_RELEASE_ZIP", it) } }
+
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
 dependencies {

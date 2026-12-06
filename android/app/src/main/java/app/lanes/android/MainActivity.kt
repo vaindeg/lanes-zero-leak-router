@@ -37,7 +37,6 @@ import app.lanes.android.ui.HomeScreen
 import app.lanes.android.ui.Lanes
 import app.lanes.android.ui.LanesTheme
 import app.lanes.android.ui.Oswald
-import app.lanes.android.ui.LanesRail
 import app.lanes.android.ui.LanesTabBar
 import app.lanes.android.ui.TabSpec
 
@@ -46,7 +45,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Light status and navigation icons: Lanes is always dark.
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        app.lanes.android.engine.PlanStore.init(this)
         setContent { LanesTheme { LanesApp() } }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Automatic updates: checked when Lanes opens, at most every 6 hours.
+        val s = app.lanes.android.engine.PlanStore.saved.value
+        if (s.autoUpdate) app.lanes.android.update.Updater.check(this, install = true)
     }
 }
 
@@ -58,37 +65,25 @@ private enum class Tab(val label: Int, val icon: app.lanes.android.ui.LineIcon) 
     Settings(R.string.tab_settings, LanesIcons.Gear),
 }
 
-/** The macOS tab bar on phones; the same look as a rail on foldables and tablets. */
+/** The macOS tab bar, at the bottom on every device (phones, foldables, tablets): the owner's rule. */
 @Composable
 private fun LanesApp() {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = Tab.entries.map { TabSpec(stringResource(it.label), it.icon) }
-    BoxWithConstraints(Modifier.fillMaxSize().background(Lanes.bg)) {
-        val wide = maxWidth >= 600.dp
-        val content = @Composable { m: Modifier ->
-            Column(m) {
-                Row(Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("LANES", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = Oswald), color = Lanes.text)
-                }
-                Box(Modifier.weight(1f)) {
-                    when (Tab.entries[tab]) {
-                        Tab.Home -> HomeScreen()
-                        else -> Soon()
-                    }
-                }
+    Column(Modifier.fillMaxSize().background(Lanes.bg)) {
+        Row(Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("LANES", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = Oswald), color = Lanes.text)
+        }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            when (Tab.entries[tab]) {
+                Tab.Home -> HomeScreen()
+                Tab.Apps -> app.lanes.android.ui.AppsScreen()
+                Tab.Sites -> app.lanes.android.ui.SitesScreen()
+                Tab.Servers -> app.lanes.android.ui.ServersScreen()
+                Tab.Settings -> app.lanes.android.ui.SettingsScreen()
             }
         }
-        if (wide) {
-            Row(Modifier.fillMaxSize()) {
-                LanesRail(tabs, tab) { tab = it }
-                content(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding())
-            }
-        } else {
-            Column(Modifier.fillMaxSize()) {
-                content(Modifier.weight(1f).fillMaxWidth())
-                LanesTabBar(tabs, tab) { tab = it }
-            }
-        }
+        LanesTabBar(tabs, tab) { tab = it }
     }
 }
 

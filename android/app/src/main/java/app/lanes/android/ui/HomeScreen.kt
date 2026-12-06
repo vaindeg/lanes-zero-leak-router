@@ -2,6 +2,7 @@ package app.lanes.android.ui
 
 import app.lanes.android.engine.LanesVpnService.State as S
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 import androidx.compose.runtime.collectAsState
 
@@ -95,7 +96,7 @@ private fun PowerBlock(size: Dp) {
         }
         Text(word.uppercase(), style = MaterialTheme.typography.displaySmall, color = color)
         Spacer(Modifier.height(6.dp))
-        val sub = if (st == S.Failed) app.lanes.android.engine.LanesVpnService.lastError ?: "" else if (st == S.Off) stringResource(R.string.no_servers) else ""
+        val sub = if (st == S.Failed) app.lanes.android.engine.LanesVpnService.lastError ?: "" else if (st == S.Off && app.lanes.android.engine.PlanStore.saved.collectAsState().value.exits.isEmpty()) stringResource(R.string.no_servers) else ""
         if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodyMedium, color = Lanes.warning, textAlign = TextAlign.Center)
     }
 }
@@ -130,29 +131,29 @@ private fun PowerButton(size: Dp, st: S) {
 
 @Composable
 private fun Cards() {
-    val context = LocalContext.current
+    val saved by app.lanes.android.engine.PlanStore.saved.collectAsState()
+    var adding by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var pickMain by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     LanesCard {
         CardTitle(Icons.Outlined.Dns, stringResource(R.string.tab_servers))
-        Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Home, null, tint = Lanes.text2, modifier = Modifier.size(18.dp))
-            Text(
-                "  " + stringResource(R.string.route_main) + ": " + stringResource(R.string.route_direct),
-                style = MaterialTheme.typography.bodyMedium, color = Lanes.text,
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        SmallButton(stringResource(R.string.add_subscription)) {}
+        Spacer(Modifier.height(4.dp))
+        ListRow(stringResource(R.string.route_main), if (saved.exits.isEmpty()) null else stringResource(R.string.servers_n, saved.exits.size),
+            onClick = { pickMain = true },
+            lead = { Icon(targetIcon(saved.effectiveMain), null, tint = targetColor(saved.effectiveMain), modifier = Modifier.size(20.dp)) },
+            trail = { RouteTag(saved.effectiveMain, saved.exits) }, inset = false)
+        if (saved.exits.isEmpty()) SmallButton(stringResource(R.string.add_server)) { adding = true }
     }
     LanesCard {
-        CardTitle(Icons.Outlined.Shield, stringResource(R.string.kill_switch))
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.kill_switch_note), style = MaterialTheme.typography.bodySmall, color = Lanes.text2)
-        Spacer(Modifier.height(12.dp))
-        SmallButton(stringResource(R.string.open_vpn_settings)) {
-            context.startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Shield, null, tint = if (saved.killSwitch) Lanes.accent else Lanes.warning, modifier = Modifier.size(18.dp))
+            Text("  " + stringResource(R.string.kill_switch).uppercase(), style = CapsStyle, color = Lanes.text2, modifier = Modifier.weight(1f))
+            KillSwitchToggle(saved.killSwitch) { v -> app.lanes.android.engine.PlanStore.update { it.copy(killSwitch = v) } }
         }
     }
+    if (adding) AddServerSheet { adding = false }
+    if (pickMain) RouteSheet(stringResource(R.string.route_main), saved.main, saved.exits, allowMain = false,
+        onPick = { t -> if (t != null) app.lanes.android.engine.PlanStore.update { it.copy(main = t) }; pickMain = false },
+        onDismiss = { pickMain = false })
 }
 
 @Composable
